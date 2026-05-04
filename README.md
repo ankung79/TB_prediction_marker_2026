@@ -209,5 +209,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Acknowledgments
 
-- [CRyPTIC Consortium](https://www.crypticproject.org/) for the multi-drug resistance phenotype data
+- [CRyPTIC Consortium](https://crypticproject.info/) for the multi-drug resistance phenotype data
 - WHO TB drug resistance mutation catalog
