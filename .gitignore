@@ -1,0 +1,146 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific - Data files (too large for git)
+source_data/
+lineage_mtl/data/processed/*.csv
+lineage_mtl/data/features/*.csv
+lineage_mtl/data/features/*.json
+!lineage_mtl/data/features/.gitkeep
+
+# Model checkpoints (large files)
+lineage_mtl/models/*.pt
+lineage_mtl/models/*.pth
+!lineage_mtl/models/.gitkeep
+
+# Results data (regenerable)
+lineage_mtl/results/*.json
+lineage_mtl/results/*.csv
+lineage_mtl/results/figures/*.png
+lineage_mtl/results/figures/*.pdf
+lineage_mtl/results/figures/*.svg
+lineage_mtl/results/tables/*.csv
+lineage_mtl/results/tables/*.xlsx
+lineage_mtl/results/lineage_analysis/*.json
+lineage_mtl/results/rnaseq_validation/
+!lineage_mtl/results/.gitkeep
+!lineage_mtl/results/figures/.gitkeep
+!lineage_mtl/results/tables/.gitkeep
+!lineage_mtl/results/lineage_analysis/.gitkeep
+
+# Resource data (external datasets)
+lineage_mtl/resource_data/
+
+# Clinical data (sensitive)
+*.xlsx
+*.xls
+clinical_data*
+
+# VCF files (large genomic data)
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+
+# BAM/SAM files
+*.bam
+*.bam.bai
+*.sam
+
+# FASTQ files
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+
+# Reference genomes
+*.fasta
+*.fa
+*.fna
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp

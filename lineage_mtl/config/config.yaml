@@ -1,0 +1,211 @@
+# Lineage-Constrained Multi-task Learning Configuration
+# =====================================================
+
+project:
+  name: "Lineage-Constrained TB Resistance Prediction"
+  version: "1.0"
+
+# Data paths (relative to project root)
+paths:
+  # Input data - modify these paths according to your data location
+  source_data: "source_data"
+  domestic_vcf: "source_data/domestic_data_WGS"
+  domestic_clinical: "source_data/clinical_data.xlsx"
+  cryptic_dir: "source_data/cryptic_data"
+  cryptic_vcf: "source_data/cryptic_data/annotated_vcfs"
+  cryptic_phenotypes: "source_data/cryptic_data/CRyPTIC_reuse_table.csv"
+  cryptic_lineage: "source_data/cryptic_data/MYKROBE_LINEAGE.csv"
+  who_catalog: "source_data/WHO.csv"
+  reference: "source_data/H37Rv.fasta"
+
+  # Output paths
+  output_dir: "lineage_mtl"
+  data_dir: "lineage_mtl/data"
+  processed_dir: "lineage_mtl/data/processed"
+  features_dir: "lineage_mtl/data/features"
+  models_dir: "lineage_mtl/models"
+  results_dir: "lineage_mtl/results"
+  figures_dir: "lineage_mtl/results/figures"
+  tables_dir: "lineage_mtl/results/tables"
+
+# Lineage configuration
+lineages:
+  main_lineages: ["L1", "L2", "L3", "L4"]
+  focus_lineages: ["L2", "L4"]  # Primary comparison
+  korean_dominant: "L2"  # Expected dominant lineage in Korean data
+
+  # Mykrobe lineage name mapping
+  mapping:
+    "Lineage 1": "L1"
+    "Lineage 2": "L2"
+    "Lineage 3": "L3"
+    "Lineage 4": "L4"
+    "Lineage 5": "L5"
+    "Lineage 6": "L6"
+    "Lineage 7": "L7"
+    "Lineage Bovis": "Bovis"
+    "Lineage Caprae": "Caprae"
+    "Mixed": "Mixed"
+    "Unknown": "Unknown"
+
+# Drug configuration
+drugs:
+  # All 13 drugs for multi-task learning
+  all_drugs:
+    - RIF   # Rifampicin (1st line)
+    - INH   # Isoniazid (1st line)
+    - EMB   # Ethambutol (1st line)
+    - PZA   # Pyrazinamide (1st line)
+    - ETH   # Ethionamide
+    - LEV   # Levofloxacin (FQ)
+    - MXF   # Moxifloxacin (FQ)
+    - AMI   # Amikacin (Aminoglycoside)
+    - KAN   # Kanamycin (Aminoglycoside)
+    - BDQ   # Bedaquiline (new drug)
+    - CFZ   # Clofazimine (new drug)
+    - DLM   # Delamanid (new drug)
+    - LZD   # Linezolid (new drug)
+
+  # Drug categories for analysis
+  categories:
+    first_line: ["RIF", "INH", "EMB", "PZA"]
+    fluoroquinolones: ["LEV", "MXF"]
+    aminoglycosides: ["AMI", "KAN"]
+    new_drugs: ["BDQ", "CFZ", "DLM", "LZD"]
+    other: ["ETH"]
+
+  # CRyPTIC available (13 drugs, excluding RFB due to redundancy with RIF)
+  cryptic_available: ["AMI", "BDQ", "CFZ", "DLM", "EMB", "ETH", "INH", "KAN", "LEV", "LZD", "MXF", "RIF"]
+
+  # Domestic available
+  domestic_available: ["RIF", "INH", "EMB", "PZA", "SM", "FQ", "BDQ"]
+
+  # Phenotype encoding
+  encoding:
+    "S": 0  # Susceptible
+    "R": 1  # Resistant
+    "I": 0  # Intermediate -> treat as Susceptible for binary
+
+# VCF parsing
+vcf_parsing:
+  min_quality: 30
+  min_depth: 10
+  functional_effects:
+    - "missense_variant"
+    - "frameshift_variant"
+    - "stop_gained"
+    - "stop_lost"
+    - "start_lost"
+    - "inframe_insertion"
+    - "inframe_deletion"
+  exclude_effects:
+    - "synonymous_variant"
+    - "intergenic_region"
+    - "upstream_gene_variant"
+    - "downstream_gene_variant"
+
+# Lineage inference (SNP barcodes)
+lineage_inference:
+  method: "snp_barcode"  # or "mykrobe" if available
+  min_snps_required: 5
+  confidence_threshold: 0.8
+
+# Model configuration
+model:
+  architecture: "multi_task_attention"
+
+  # Shared encoder
+  encoder:
+    hidden_dims: [512, 256, 128]
+    dropout: 0.3
+    activation: "relu"
+    batch_norm: true
+
+  # Drug-specific heads
+  drug_heads:
+    hidden_dim: 64
+    dropout: 0.2
+
+  # Lineage conditioning
+  lineage_conditioning:
+    method: "embedding"  # "embedding", "attention", or "separate_heads"
+    embedding_dim: 16
+
+  # Training
+  training:
+    batch_size: 128
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    epochs: 100
+    early_stopping_patience: 10
+
+  # Class weights (handle imbalance)
+  use_class_weights: true
+
+  # Multi-task weighting
+  task_weighting: "uncertainty"  # "equal", "uncertainty", or "inverse_frequency"
+
+# Evaluation
+evaluation:
+  metrics: ["auroc", "auprc", "f1", "sensitivity", "specificity", "ppv", "npv"]
+  cross_validation:
+    method: "stratified_kfold"
+    n_splits: 5
+
+  # Cross-lineage experiments
+  cross_lineage:
+    train_lineages: ["L4"]
+    test_lineages: ["L2", "L1", "L3"]
+
+# Interpretation
+interpretation:
+  methods: ["attention", "shap", "gradient"]
+  top_k_mutations: 50
+  lineage_comparison: true
+
+# Parallel processing
+parallel:
+  max_workers: 16
+
+# GPU configuration
+gpu:
+  use_for:
+    - neural_network_training
+    - large_matrix_operations
+    - batch_inference
+
+  cpu_tasks:
+    - vcf_parsing
+    - data_preprocessing
+    - feature_extraction
+    - file_io
+
+  device: "cuda"  # "cuda" or "cpu"
+  gpu_id: 0
+  mixed_precision: true  # FP16 for faster training
+
+# Data documentation
+documentation:
+  enabled: true
+  output_dir: "lineage_mtl/docs/data_descriptions"
+  auto_generate: true
+
+  required_fields:
+    - file_name
+    - creation_date
+    - source_script
+    - description
+    - source_data
+    - preprocessing_steps
+    - columns_description
+    - sample_count
+    - missing_values
+    - quality_control
+    - usage_example
+
+  formats:
+    - markdown
+    - json
+
+# Random seed
+random_seed: 42
