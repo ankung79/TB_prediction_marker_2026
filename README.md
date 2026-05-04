@@ -57,7 +57,7 @@ Input: Mutation Features (binary) + Lineage Index
 
 ```bash
 # Clone the repository
-git clone https://github.com/HuNBiome/TB_prediction_marker_2026.git
+git clone https://github.com/ankung79/TB_prediction_marker_2026.git
 cd tb-resistance-mtl
 
 # Create virtual environment
